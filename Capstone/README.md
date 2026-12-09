@@ -128,6 +128,7 @@ The tests check that:
 | `Capstone/interface-audit.md` | The check that data, dates, units, prices, and portfolio weights match across the system. |
 | `Capstone/failure-budget.md` | The three risks most likely to reverse the committee decision and the tests that address them. |
 | `Capstone/cold-run-record.md` | The README-only run record and space for an independent reviewer’s result. |
+| `Capstone/committee-decision.md` | The final committee recommendation, allocation range, conditions, and reversal triggers. |
 | `Capstone/ai-evidence-validation.md` | The record of AI outputs that were challenged and corrected. |
 | `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
 | `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |
