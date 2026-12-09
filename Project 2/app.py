@@ -10,6 +10,9 @@ import streamlit as st
 PROJECT_DIRECTORY = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_DIRECTORY))
 from goal_runway import future_value, money, required_monthly_investment  # noqa: E402
+from issuer_overlay import issuer_overlay_decision  # noqa: E402
+from issuer_research import IssuerResearchError, research_ticker  # noqa: E402
+from ai_evidence_brief import AIEvidenceError, committee_readiness, create_evidence_brief  # noqa: E402
 from portfolio_engine import (  # noqa: E402
     CPI_ASSUMPTION,
     DRAWDOWN_REVIEW_TRIGGER,
@@ -23,9 +26,11 @@ from portfolio_engine import (  # noqa: E402
     benchmark_baseline,
     equal_weight_baseline,
     estimate_inputs_from_prices,
+    fetch_yahoo_monthly_price_series,
     fetch_yahoo_monthly_prices,
     monthly_returns,
     recommended_portfolio,
+    satellite_portfolio_rerun,
 )
 
 
@@ -35,6 +40,17 @@ def live_market_inputs():
     dates, prices = fetch_yahoo_monthly_prices()
     estimates, correlations = estimate_inputs_from_prices(prices)
     return dates, prices, estimates, correlations
+
+
+@st.cache_data(ttl=60 * 60 * 6, show_spinner=False)
+def ticker_satellite_rerun(ticker):
+    """Rerun the core allocation after funding a 5% ticker sleeve from ACWI."""
+    dates, prices, estimates, correlations = live_market_inputs()
+    base = recommended_portfolio(estimates, correlations)
+    if base is None:
+        raise YahooDataError("The current core allocation is not feasible, so a satellite rerun cannot be performed.")
+    ticker_points = fetch_yahoo_monthly_price_series(ticker)
+    return satellite_portfolio_rerun(base["weights"], dates, prices, ticker, ticker_points)
 
 
 def verdict_badge(verdict: str) -> str:
@@ -169,6 +185,11 @@ def apply_style():
         [data-baseweb="input"] input, [data-baseweb="select"] input, [data-baseweb="select"] div { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
         [data-baseweb="select"] svg { fill: #0f766e !important; }
         [data-testid="stSlider"] [data-baseweb="slider"] > div > div { background-color: #0f766e; }
+        div[data-testid="stFormSubmitButton"] > button {
+            background: #0f766e !important; border-color: #0f766e !important;
+            color: #ffffff !important; font-weight: 750 !important;
+        }
+        div[data-testid="stFormSubmitButton"] > button * { color: #ffffff !important; }
         .allocation-rail { display:flex; height:30px; overflow:hidden; border-radius:10px; background:#cbd5e1; margin:1.05rem 0 .65rem; }
         .legend-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
         .outcome { background:#ecfdf5; border-left:5px solid #059669; border-radius:10px; padding:1rem 1.1rem; color:#064e3b; }
@@ -490,6 +511,216 @@ def monitoring_tab():
     st.warning(f"**Pause and review:** stop new allocations if no feasible portfolio clears the CPI + 5% objective and every guardrail. Also pause and review liquidity, assumptions, and mandate compliance after a {DRAWDOWN_REVIEW_TRIGGER:.0%} drawdown; do not automatically sell.")
 
 
+def render_current_control(slot, signal, issuer, rerun, brief, readiness):
+    """Fill the control summary in its reserved position below the evidence gates."""
+    with slot.container():
+        st.markdown("#### Evidence Gate Analysis")
+        if brief is None:
+            st.info(
+                "**NOT CLEARED — Run the Risk Assessment.** The initial code-based screen is available, "
+                "but the app will show its final evidence-gate result and explanation only after a cited Purdue GenAI Risk Assessment is generated."
+            )
+            return
+        if readiness["status"] == "APPROVE":
+            st.success(
+                f"**PASS — {issuer['ticker']} cleared the evidence-gate analysis.** All five evidence gates passed, "
+                "the 5% portfolio rerun passed its policy checks, and the cited AI portfolio-fit review concluded that it fits the stated policy. "
+                f"The maximum direct sleeve remains {readiness['allowed_weight']:.0%}, funded from **{signal['funding_source']}**."
+            )
+            return
+        blockers = []
+        gate_labels = {
+            "data_integrity": "Data integrity", "model_validation": "Model validation",
+            "valuation_case": "Valuation case", "monitoring_conditions": "Monitoring conditions",
+            "portfolio_fit": "Portfolio fit",
+        }
+        for name, gate in signal["evidence_gates"].items():
+            if gate["status"] != "PASS":
+                blockers.append(f"**{gate_labels[name]} — {gate['status']}.** {gate['evidence']}")
+        if rerun is None:
+            blockers.append("**5% satellite portfolio rerun — NOT KNOWN.** The app could not calculate the full-portfolio effect from the available price history.")
+        elif not rerun["global_equity_pass"]:
+            blockers.append("**Global-equity funding rule — FAIL.** Funding the satellite would move global equity below its 60% policy minimum.")
+        elif not rerun["return_pass"]:
+            blockers.append(f"**CPI + 5% return objective — FAIL.** The 5% satellite rerun produced {rerun['expected_return']:.2%}, below the {NOMINAL_OBJECTIVE:.1%} objective.")
+        elif not rerun["volatility_pass"]:
+            blockers.append(f"**15% total-portfolio volatility ceiling — FAIL.** The 5% satellite rerun produced {rerun['volatility']:.2%} volatility.")
+        if signal["action"] == "APPROVE":
+            if brief is None:
+                blockers.append("**Cited AI portfolio-fit review — PENDING.** Generate and review a valid filing brief before the screen can be committee-ready.")
+            elif brief["portfolio_fit_assessment"] != "fits_policy":
+                blockers.append(f"**Cited AI portfolio-fit review — {brief['portfolio_fit_assessment'].upper()}.** {brief['portfolio_fit_explanation']}")
+        st.error(f"**NOT CLEARED — {issuer['ticker']} remains {readiness['status']}.** {readiness['reason']}")
+        if blockers:
+            st.markdown("**Controls requiring attention:**")
+            for blocker in blockers:
+                st.markdown(f"- {blocker}")
+
+
+def issuer_overlay_tab(values):
+    """Research a user-entered ticker and turn evidence into a portfolio control."""
+    st.markdown('<div class="section-label">Evidence gated satellite allocation</div>', unsafe_allow_html=True)
+    st.caption("Enter a U.S. SEC-reporting company. The screen uses its public 10-K facts and completed month-end prices; it never automatically trades or changes the Racette core allocation.")
+    if "issuer_ticker_input" not in st.session_state:
+        st.session_state.issuer_ticker_input = "MSFT"
+    with st.form("issuer_research_form"):
+        # The explicit key prevents Streamlit from reusing a stale MSFT widget
+        # value after a new company has been researched.
+        ticker = st.text_input("U.S. ticker", max_chars=10, key="issuer_ticker_input").upper().strip()
+        submitted = st.form_submit_button("Research ticker", type="primary")
+    if submitted:
+        try:
+            with st.spinner(f"Collecting public filing and price evidence for {ticker}..."):
+                st.session_state["issuer_signal"] = research_ticker(ticker)
+                st.session_state["issuer_researched_ticker"] = ticker
+                st.session_state.pop("ai_evidence_brief", None)
+        except IssuerResearchError as error:
+            st.error(str(error))
+            return
+    signal = st.session_state.get("issuer_signal")
+    if signal is None:
+        st.info("Enter a ticker and select Research ticker to create a company-specific evidence record.")
+        return
+    decision = issuer_overlay_decision(signal)
+    issuer = signal["issuer"]
+    try:
+        rerun = ticker_satellite_rerun(issuer["ticker"])
+    except (YahooDataError, ValueError) as error:
+        rerun = None
+        st.warning(f"The 5% satellite portfolio rerun is not available: {error}")
+    identity, status, allowance, source = st.columns(4)
+    identity.metric("Issuer", issuer["ticker"], issuer["legal_name"])
+    status.metric("Research action", signal["action"])
+    allowance.metric(f"{issuer['ticker']} active-risk budget", f"{decision['allowed_weight']:.0%}")
+    source.metric("Research as-of date", signal["as_of"])
+    if decision["allowed_weight"] == 0.0:
+        st.info(decision["message"])
+    else:
+        st.warning(decision["message"])
+    gate_labels = {
+        "data_integrity": "Data integrity",
+        "model_validation": "Model validation",
+        "valuation_case": "Valuation case",
+        "monitoring_conditions": "Monitoring conditions",
+        "portfolio_fit": "Portfolio fit",
+    }
+    st.markdown("#### The five evidence gates")
+    st.dataframe(
+        [
+            {
+                "Gate": gate_labels[name],
+                "Status": gate["status"],
+                "Current evidence": gate["evidence"],
+            }
+            for name, gate in signal["evidence_gates"].items()
+        ],
+        column_config={"Gate": st.column_config.TextColumn("Gate", width="medium"), "Current evidence": st.column_config.TextColumn("Current evidence", width="large")},
+        hide_index=True,
+        width="stretch",
+    )
+    current_control_slot = st.empty()
+    metrics = signal.get("metrics", {})
+    st.markdown("#### What the screen calculated")
+    metric_columns = st.columns(4)
+    metric_columns[0].metric("Latest completed-month price", f"${metrics.get('latest_price', 0):,.2f}", metrics.get("price_month", "not known"))
+    intrinsic = metrics.get("intrinsic_value")
+    metric_columns[1].metric("Mechanical DCF value", "Not known" if intrinsic is None else f"${intrinsic:,.2f}", "10.0% discount rate · 2.5% terminal growth")
+    metric_columns[2].metric("Five-year volatility", f"{metrics.get('annualized_volatility', 0):.1%}")
+    metric_columns[3].metric("ACWI correlation", f"{metrics.get('acwi_correlation', 0):.2f}")
+    brief = st.session_state.get("ai_evidence_brief")
+    if brief and brief.get("brief_schema") != 5:
+        st.session_state.pop("ai_evidence_brief", None)
+        brief = None
+        st.info("The prior AI brief used an earlier, less specific format. It has been cleared. Generate a new Risk Assessment using the stronger evidence guard.")
+    st.markdown("#### Risk Assessment")
+    st.caption("This Risk Assessment uses Purdue GenAI to explain two to four key cited risks from the retrieved public 10-K excerpt. It is not a claim to cover every risk in the full filing. It cannot change the DCF, gates, action, or allowed weight.")
+    try:
+        genai_key = str(st.secrets.get("GENAI_API_KEY", "")).strip()
+        genai_model = str(st.secrets.get("GENAI_MODEL", "gpt-oss:120b")).strip()
+    except (FileNotFoundError, AttributeError):
+        genai_key, genai_model = "", "gpt-oss:120b"
+    if not genai_key:
+        st.warning("Purdue GenAI Studio is not configured. Add GENAI_API_KEY to your local .streamlit/secrets.toml file; never commit that file.")
+    else:
+        consent = st.checkbox(
+            "I understand this sends public 10-K excerpts and code-calculated screen/rerun results to Purdue GenAI Studio.",
+            key="genai_public_filing_consent",
+        )
+        if st.button("Generate guarded filing brief", disabled=not consent, use_container_width=True):
+            try:
+                # Never leave an outdated brief on screen if a fresh request fails.
+                st.session_state.pop("ai_evidence_brief", None)
+                brief = None
+                with st.spinner("Reading public 10-K evidence with Purdue GenAI Studio..."):
+                    investor_context = {
+                        "risk_preference": values["risk"],
+                        "investment_horizon_years": values["years"],
+                        "core_policy": "Diversified global equity remains the core; any single-stock satellite is capped at 5% and funded from global equity.",
+                        "portfolio_risk_limits": "Estimated total-portfolio volatility ceiling is 15%; pause and review after a 25% drawdown.",
+                        "five_percent_satellite_rerun": rerun,
+                    }
+                    st.session_state["ai_evidence_brief"] = create_evidence_brief(signal, genai_key, genai_model, investor_context)
+            except AIEvidenceError as error:
+                st.error(str(error))
+    brief = st.session_state.get("ai_evidence_brief")
+    if brief:
+        st.markdown("#### Ticker-specific AI assessment")
+        st.markdown(brief["ticker_specific_assessment"])
+        st.info(f"**AI risk summary:** {brief['risk_summary']}")
+        left, right = st.columns(2)
+        left.metric("AI confidence", brief["confidence"].upper())
+        right.metric("Permitted implication", brief["portfolio_implication"].upper())
+        st.markdown(f"**AI portfolio-fit assessment:** `{brief['portfolio_fit_assessment']}`  \n{brief['portfolio_fit_explanation']}")
+        for item in brief["evidence"]:
+            st.markdown(f"**Claim:** {item['claim']}\n\n> {item['quote']}")
+        st.caption(f"Source: latest 10-K filed {brief['filing_date']}. Verify every quote before relying on this explanation.")
+        st.link_button("Open cited SEC filing", brief["filing_url"])
+    st.markdown("#### How the portfolio rules apply")
+    rule_left, rule_right = st.columns(2)
+    rule_left.info("**5% satellite cap — enforced.** The application caps any direct-stock research allowance at 5%. This is a portfolio rule; it does not need to appear in the company’s 10-K.")
+    if rerun is None:
+        rule_right.warning("**15% total-portfolio volatility ceiling — not known.** The portfolio rerun was unavailable, so the app cannot test this limit yet.")
+    else:
+        rule_right.success(f"**15% total-portfolio volatility ceiling — tested.** With a 5% {issuer['ticker']} sleeve funded from global equity, simulated portfolio volatility is {rerun['volatility']:.1%}.")
+        st.markdown("#### What happens if we add it?")
+        rerun_metrics = st.columns(4)
+        rerun_metrics[0].metric("Satellite allocation", f"{rerun['satellite_weight']:.0%}", "Funded from global equity")
+        rerun_metrics[1].metric("Historical-input return", f"{rerun['expected_return']:.2%}", "Needs CPI + 5%")
+        rerun_metrics[2].metric("Simulated total volatility", f"{rerun['volatility']:.2%}", "Limit: 15.00%")
+        rerun_metrics[3].metric("Historical max drawdown", f"{rerun['max_drawdown']:.2%}")
+        st.dataframe(
+            [
+                {"Policy check": "Global equity remains at least 60%", "Result": "PASS" if rerun["global_equity_pass"] else "FAIL"},
+                {"Policy check": "Historical-input return reaches CPI + 5%", "Result": "PASS" if rerun["return_pass"] else "FAIL"},
+                {"Policy check": "Simulated total volatility at most 15%", "Result": "PASS" if rerun["volatility_pass"] else "FAIL"},
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+    readiness = committee_readiness(signal, brief, rerun)
+    render_current_control(current_control_slot, signal, issuer, rerun, brief, readiness)
+    st.markdown("#### Load-bearing committee-readiness control")
+    ready_status, ready_weight = st.columns(2)
+    ready_status.metric("Committee-ready action", readiness["status"])
+    ready_weight.metric("Committee-ready active-risk budget", f"{readiness['allowed_weight']:.0%}")
+    if readiness["status"] == "APPROVE":
+        st.success(readiness["reason"])
+    else:
+        st.warning(readiness["reason"])
+    with st.expander("Interface contract and reversal trigger"):
+        st.dataframe(
+            [
+                {"Field": "Ticker and legal issuer", "Value": f"{issuer['ticker']} — {issuer['legal_name']}"},
+                {"Field": "Research model version", "Value": signal["source_model_version"]},
+                {"Field": "Signal schema version", "Value": signal["schema_version"]},
+                {"Field": "Reversal trigger", "Value": signal["reversal_trigger"]},
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+    st.caption("The screen is designed to change by issuer: data quality, free-cash-flow history, valuation, drawdown, volatility, and ACWI correlation are recalculated for the ticker entered. A nonzero result is only a research allowance for a separate portfolio rerun, not a trade or investment recommendation.")
+
+
 def main():
     st.set_page_config(page_title="Racette Investments", page_icon="R", layout="wide")
     apply_style()
@@ -507,13 +738,15 @@ def main():
             st.rerun()
     st.caption("Educational planning tool only; inputs stay in this browser session and are not saved. Not investment, tax, or financial advice.")
 
-    plan_tab, portfolio_view, monitoring_view = st.tabs(["My Plan", "My Portfolio", "Stress Test & Monitoring"])
+    plan_tab, portfolio_view, monitoring_view, issuer_view = st.tabs(["My Plan", "My Portfolio", "Stress Test & Monitoring", "Individual Stock Analysis"])
     with plan_tab:
         personal_plan_tab(values)
     with portfolio_view:
         portfolio_tab()
     with monitoring_view:
         monitoring_tab()
+    with issuer_view:
+        issuer_overlay_tab(values)
 
 
 if __name__ == "__main__":

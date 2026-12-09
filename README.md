@@ -2,6 +2,10 @@
 
 Fundamental Microsoft (MSFT) research and valuation coursework, plus the Racette Investments Project 2 portfolio pilot.
 
+## Capstone — Racette Investments Individual Stock Analysis
+
+The capstone connects company research, a 5% individual-stock portfolio test, and a guarded Purdue GenAI Risk Assessment. Start with the plain-English [Capstone README](Capstone/README.md).
+
 ## Project 2 — Racette Investments Portfolio Pilot
 
 **[Open the live Racette Investments app](https://racette-investments.streamlit.app/)**

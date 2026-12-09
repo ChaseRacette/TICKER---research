@@ -21,3 +21,6 @@ scratch/
 *.tmp
 # Local SEC identifier — never commit a name/email used in request headers.
 .env
+
+# Local Streamlit secrets, including Purdue GenAI API keys
+.streamlit/secrets.toml

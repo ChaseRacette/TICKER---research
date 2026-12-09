@@ -110,6 +110,34 @@ def fetch_yahoo_monthly_prices(years=7):
     return dates, prices
 
 
+def fetch_yahoo_monthly_price_series(ticker, years=7):
+    """Fetch completed month-end prices for one prospective satellite ticker."""
+    now = datetime.now(timezone.utc)
+    start = now - timedelta(days=365 * years)
+    url = (
+        f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+        f"?period1={int(start.timestamp())}&period2={int(now.timestamp())}&interval=1mo"
+        "&events=history&includeAdjustedClose=true"
+    )
+    request = Request(url, headers={"User-Agent": "Project2PortfolioPilot/1.0 educational-use"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            payload = json.load(response)
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
+        raise YahooDataError(f"Yahoo Finance could not return price history for {ticker}.") from error
+    result = (payload.get("chart", {}).get("result") or [None])[0]
+    closes = (result or {}).get("indicators", {}).get("adjclose", [{}])[0].get("adjclose")
+    closes = closes or ((result or {}).get("indicators", {}).get("quote", [{}])[0].get("close") or [])
+    points = {}
+    current_month = now.strftime("%Y-%m")
+    for timestamp, close in zip((result or {}).get("timestamp") or [], closes):
+        if close is not None and float(close) > 0:
+            month = datetime.fromtimestamp(timestamp, timezone.utc).strftime("%Y-%m")
+            if month != current_month:
+                points[month] = float(close)
+    return points
+
+
 def read_prices(csv_source):
     """Read monthly adjusted closes with the five required proxy tickers."""
     if hasattr(csv_source, "read"):
@@ -278,3 +306,53 @@ def benchmark_baseline(estimates, correlations):
         "Private credit proxy": 0.00,
         "Listed infrastructure": 0.00,
     }, estimates, correlations)
+
+
+def satellite_portfolio_rerun(base_weights, dates, prices, ticker, ticker_points, satellite_weight=0.05):
+    """Test funding a direct-stock satellite from global equity using aligned history.
+
+    This is a historical-input scenario, not a return forecast. It preserves all
+    non-equity sleeves and replaces ``satellite_weight`` of global equity with
+    the selected U.S. stock.
+    """
+    if not 0 < satellite_weight <= 0.05:
+        raise ValueError("Satellite weight must be greater than 0% and no more than 5%.")
+    if any(month not in ticker_points for month in dates):
+        raise ValueError(f"{ticker} lacks price observations aligned with the core portfolio window.")
+    if base_weights["Global equity index"] < satellite_weight:
+        raise ValueError("Global equity allocation is too small to fund the requested satellite.")
+    satellite_prices = [ticker_points[month] for month in dates]
+    core_returns = monthly_returns(prices)
+    satellite_returns = [later / earlier - 1 for earlier, later in zip(satellite_prices, satellite_prices[1:])]
+    adjusted_weights = dict(base_weights)
+    adjusted_weights["Global equity index"] -= satellite_weight
+    returns = []
+    for index, satellite_return in enumerate(satellite_returns):
+        core_return = sum(
+            adjusted_weights[sleeve] * core_returns[TICKERS[sleeve]][index]
+            for sleeve in SLEEVES
+        )
+        returns.append(core_return + satellite_weight * satellite_return)
+    nav, peak, max_drawdown = 1.0, 1.0, 0.0
+    for monthly_return in returns:
+        nav *= 1 + monthly_return
+        peak = max(peak, nav)
+        max_drawdown = min(max_drawdown, nav / peak - 1)
+    expected = fmean(returns) * 12
+    risk = stdev(returns) * sqrt(12)
+    global_equity_pass = adjusted_weights["Global equity index"] >= MIN_WEIGHTS["Global equity index"]
+    return_pass = expected >= NOMINAL_OBJECTIVE
+    volatility_pass = risk <= VOLATILITY_CEILING
+    return {
+        "ticker": ticker,
+        "satellite_weight": satellite_weight,
+        "base_weights": base_weights,
+        "weights": adjusted_weights,
+        "expected_return": expected,
+        "volatility": risk,
+        "max_drawdown": max_drawdown,
+        "global_equity_pass": global_equity_pass,
+        "return_pass": return_pass,
+        "volatility_pass": volatility_pass,
+        "passes": global_equity_pass and return_pass and volatility_pass,
+    }

@@ -1,0 +1,135 @@
+# Racette Investments Capstone
+
+## What this project does
+
+This project asks one question:
+
+> Should Racette Investments add a small position in one individual stock, or keep that money in its diversified global-stock fund?
+
+The app starts with a diversified portfolio. You can enter a U.S. ticker such as `T`, `MSFT`, or `AAPL`. The app reads public company facts, calculates a simple cash-flow value estimate, checks the company against financial rules, and tests what happens when 5% of global equity is replaced with that stock.
+
+It then gives one of three answers: approve, watch/defer, or reject. This is coursework and an educational tool, not investment advice or an automatic trading system.
+
+## The portfolio rules
+
+The investor has a long time horizon and is comfortable with medium-high risk. The main rules are:
+
+- Keep at least 60% in diversified global stocks.
+- Keep 5% to 15% in Treasury reserves.
+- Keep 10% to 25% in investment-grade bonds.
+- Keep at least 90% of the portfolio liquid.
+- Keep total alternatives at or below 15%.
+- Keep estimated total portfolio volatility at or below 15%.
+- Aim for CPI + 5% annual return.
+- Limit an individual-stock test to 5% of the portfolio.
+
+The app funds an individual stock by reducing the global-stock fund. It never automatically trades.
+
+## How to open the app
+
+### First time only
+
+Open PowerShell in this repository and run:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### Run the app
+
+Use this one command:
+
+```powershell
+python -m streamlit run "Project 2\app.py"
+```
+
+Open the local link shown in the terminal. It is usually `http://localhost:8501` or `http://localhost:8502`.
+
+The app needs an internet connection because it uses public SEC and Yahoo Finance data.
+
+## How to use Individual Stock Analysis
+
+1. Start on **My Plan** and enter the planning information.
+2. Open **Individual Stock Analysis**.
+3. Enter a U.S. ticker and click **Research Ticker**.
+4. Read the five evidence gates and the **Evidence Gate Analysis**.
+5. Review **What happens if we add it?** This tests replacing 5% of global equity with the stock.
+6. Generate the **Risk Assessment** if Purdue GenAI is configured.
+7. Read the final **Committee-ready action**.
+
+The app can approve a stock only when the financial checks pass, the 5% portfolio rerun passes, and the cited AI Risk Assessment says the stock fits the policy.
+
+## What the five evidence gates mean
+
+| Gate | Plain-English question |
+| --- | --- |
+| Data integrity | Do we have enough usable public filing and price data? |
+| Model validation | Does the company have usable cash-flow information for the value estimate? |
+| Valuation case | Does the value estimate leave enough room compared with the market price? |
+| Monitoring conditions | Does the stock’s historical drawdown need extra caution? |
+| Portfolio fit | Is the stock’s risk and relationship to global stocks within the app’s starting limits? |
+
+## Purdue GenAI Risk Assessment
+
+The Risk Assessment is the generative-AI part of this project.
+
+It reads public sentences from the company’s **Item 1A Risk Factors** section of its 10-K. It explains two to four key risks and shows the exact SEC sentences it used.
+
+The AI does not calculate the DCF, change financial gates, or choose the portfolio weight. Python code does those jobs. The AI helps with something simple code cannot do well: reading and explaining qualitative company risks.
+
+The app rejects an AI response if it is missing citations, uses a heading instead of a real risk sentence, makes unsupported percentage comparisons, or tries to make an unauthorized portfolio decision.
+
+To use the Risk Assessment, create a Purdue GenAI Studio API key and save it locally in `.streamlit/secrets.toml`:
+
+```toml
+GENAI_API_KEY = "your-purdue-key"
+GENAI_MODEL = "gpt-oss:120b"
+```
+
+Never upload or commit this file to GitHub.
+
+## Example: AT&T
+
+On 2026-12-09, the app tested AT&T (`T`) as a 5% satellite position.
+
+- The five financial evidence gates passed.
+- The 5% portfolio rerun produced 9.49% historical-input return.
+- Simulated total portfolio volatility was 12.63%, below the 15% limit.
+- Historical maximum drawdown was -21.87%, inside the 25% review trigger.
+- The committee-ready result was **approve up to 5%**, funded from global equity.
+
+This is a historical-input screen, not a prediction of future returns.
+
+## Checking the project
+
+Run the automated checks with:
+
+```powershell
+python -m unittest discover -s Capstone -p "test_*.py" -v
+```
+
+The tests check that:
+
+- a failed financial screen cannot be overridden by AI;
+- a 5% rerun that breaks the volatility limit is deferred;
+- uncited AI claims are rejected;
+- SEC headings are rejected as evidence; and
+- the AI cannot confuse the company filing with the portfolio’s 5% cap.
+
+## Important files
+
+| File | What it is |
+| --- | --- |
+| `Project 2/app.py` | The Streamlit app people use. |
+| `Project 2/portfolio_engine.py` | The portfolio math and 5% satellite rerun. |
+| `Project 2/issuer_research.py` | The public SEC and price-data screen for each ticker. |
+| `Project 2/ai_evidence_brief.py` | The guarded Purdue GenAI Risk Assessment. |
+| `Capstone/ai-evidence-validation.md` | The record of AI outputs that were challenged and corrected. |
+| `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
+| `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |
+
+## AI use statement
+
+ChatGPT/Codex helped build, test, and document the app. Purdue GenAI reads public 10-K risk text inside the app. The investment policy, review of AI output, and final project decisions are the student’s own work.
+
+Educational use only; not investment, tax, or financial advice.

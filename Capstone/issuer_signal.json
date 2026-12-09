@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "issuer": {
+    "ticker": "MSFT",
+    "legal_name": "Microsoft Corporation"
+  },
+  "as_of": "2026-09-10",
+  "action": "WATCH_DEFER",
+  "maximum_direct_weight": 0.0,
+  "funding_source": "Global equity index",
+  "source_model_version": "Project 1 legacy baseline pending capstone repair",
+  "evidence_gates": {
+    "data_integrity": {
+      "status": "REVIEW",
+      "evidence": "WACC inputs and the per-diluted-share denominator require repair and dated sourcing."
+    },
+    "model_validation": {
+      "status": "REVIEW",
+      "evidence": "Known-answer, articulation, bridge, and monotonicity tests have not yet been completed."
+    },
+    "valuation_case": {
+      "status": "REVIEW",
+      "evidence": "The FCFF DCF must be rebuilt from shared pro-forma drivers before it can support approval."
+    },
+    "monitoring_conditions": {
+      "status": "PENDING",
+      "evidence": "Capex, cloud growth, margin, and cash-conversion conditions are defined but require a repaired evidence base."
+    },
+    "portfolio_fit": {
+      "status": "PENDING",
+      "evidence": "No direct MSFT sleeve may be tested until the first four gates pass."
+    }
+  },
+  "reversal_trigger": "A valuation, data-integrity, or monitoring repair fails, or the portfolio rerun fails a mandate guardrail.",
+  "decision_note": "MSFT has not earned any active-risk budget. The diversified global-equity sleeve remains in place."
+}
