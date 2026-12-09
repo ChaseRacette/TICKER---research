@@ -125,6 +125,7 @@ The tests check that:
 | `Project 2/issuer_research.py` | The public SEC and price-data screen for each ticker. |
 | `Project 2/ai_evidence_brief.py` | The guarded Purdue GenAI Risk Assessment. |
 | `Capstone/evidence-graph.md` | The committee claims, sources, tests, owners, and reversal triggers. |
+| `Capstone/interface-audit.md` | The check that data, dates, units, prices, and portfolio weights match across the system. |
 | `Capstone/ai-evidence-validation.md` | The record of AI outputs that were challenged and corrected. |
 | `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
 | `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |
