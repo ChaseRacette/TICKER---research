@@ -126,6 +126,8 @@ The tests check that:
 | `Project 2/ai_evidence_brief.py` | The guarded Purdue GenAI Risk Assessment. |
 | `Capstone/evidence-graph.md` | The committee claims, sources, tests, owners, and reversal triggers. |
 | `Capstone/interface-audit.md` | The check that data, dates, units, prices, and portfolio weights match across the system. |
+| `Capstone/failure-budget.md` | The three risks most likely to reverse the committee decision and the tests that address them. |
+| `Capstone/cold-run-record.md` | The README-only run record and space for an independent reviewer’s result. |
 | `Capstone/ai-evidence-validation.md` | The record of AI outputs that were challenged and corrected. |
 | `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
 | `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |
