@@ -28,7 +28,16 @@ The test then lowers every sleeve return by three percentage points. Its expecte
 python -m unittest Capstone/test_portfolio_engine.py -v
 ```
 
-## Next checks to add
+## 2. Unavailable-ticker edge case
 
-1. An input/error edge case: an invalid or unavailable ticker must give an honest error rather than an approval.
-2. An independent second-AI comparison on the same public 10-K evidence, with the accepted and rejected claims recorded.
+**Question:** Does the app avoid a false approval when it cannot retrieve usable price or filing information for a requested ticker?
+
+**Input:** An unavailable ticker was entered in the Individual Stock Analysis tab on 2026-12-10.  
+**Expected result:** No DCF, portfolio rerun, or approval; instead, an honest unavailable-data result.  
+**Actual result:** The app displayed an unavailable result and did not issue a recommendation.
+
+This is the intended behavior. Missing public information is an evidence gap, not a reason to invent a valuation or approve a holding.
+
+## 3. Independent AI comparison
+
+The same cited AT&T Item 1A Risk Factors evidence was reviewed by Purdue GenAI and a second system, OpenAI Codex (GPT-5), on 2026-12-10. The comparison and disposition are recorded in [independent-ai-comparison.md](independent-ai-comparison.md).
