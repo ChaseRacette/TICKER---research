@@ -2,6 +2,8 @@
 
 **AI and ownership:** I used ChatGPT/Codex to help build, test, and document the app, and Purdue GenAI to summarize cited public 10-K risk text inside the app. I made the policy choices, reviewed AI output, and made the final project decisions. This is educational work, not investment, tax, or financial advice.
 
+**Committee package:** [Open the Capstone manifest](manifest.md) for every decision, validation, source, and known limitation in one place.
+
 ## What this project does
 
 This project asks one question:
