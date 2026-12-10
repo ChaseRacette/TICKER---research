@@ -151,6 +151,7 @@ The tests check that:
 | `Capstone/committee-decision.md` | The final committee recommendation, allocation range, conditions, and reversal triggers. |
 | `Capstone/ai-evidence-validation.md` | The record of AI outputs that were challenged and corrected. |
 | `Capstone/validation-register.md` | Reported known-answer, edge-case, and independent-AI checks. |
+| `Capstone/release-checklist.md` | The deployed-app acceptance record for the six critical user paths. |
 | `Capstone/snapshots/` | Dated raw-input and decision JSON records used to make committee decisions. |
 | `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
 | `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |

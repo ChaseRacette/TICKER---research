@@ -27,7 +27,8 @@
 | Guarded Purdue GenAI validation | [AI evidence validation](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/ai-evidence-validation.md) | Cited-risk guard, challenged outputs, and accepted AT&T example | Complete |
 | Current global-equity stress | [Stress result](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/global-equity-stress-result.md) | An 8.00% global-equity assumption causes a pause because it misses the 7.50% objective | Complete |
 | Frozen current-market inputs | [2026-12-10 input snapshot](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/snapshots/racette-input-snapshot-2026-12-10.json) | Raw prices, price-series types, calculated inputs, policy settings, and decision results | Complete |
-| Test suite | [Capstone tests](https://github.com/ChaseRacette/TICKER---research/tree/main/Capstone) | Automated checks for portfolio math, issuer controls, and AI guards | Complete — 17 tests passed locally on 2026-12-10 |
+| Test suite | [Capstone tests](https://github.com/ChaseRacette/TICKER---research/tree/main/Capstone) | Automated checks for portfolio math, issuer controls, and AI guards | Complete — 19 tests passed locally on 2026-12-10 |
+| Deployed-app acceptance | [Release checklist](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/release-checklist.md) | Six core live-app paths, including approval, safe deferral, snapshot, stress, and filing-reader behavior | Complete — all six paths passed on 2026-12-10 |
 
 ## Application source
 
