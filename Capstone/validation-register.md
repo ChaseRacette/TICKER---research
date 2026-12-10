@@ -41,3 +41,14 @@ This is the intended behavior. Missing public information is an evidence gap, no
 ## 3. Independent AI comparison
 
 The same cited AT&T Item 1A Risk Factors evidence was reviewed by Purdue GenAI and a second system, OpenAI Codex (GPT-5), on 2026-12-10. The comparison and disposition are recorded in [independent-ai-comparison.md](independent-ai-comparison.md).
+
+## 4. Live Microsoft filing-reader regression check
+
+**Problem found:** The deployed app previously deferred Microsoft (`MSFT`) with “The 10-K did not yield enough readable text for a guarded AI brief.” Microsoft’s SEC HTML-to-text rendering split the heading `RISK FACTORS` into `RIS K FACTORS`.
+
+**Fix tested:** The reader now recognizes common Item 1A spacing, punctuation, and split-letter variations while rejecting short table-of-contents entries.
+
+**Expected result:** A live Microsoft request should reach the guarded Purdue GenAI Risk Assessment rather than fail at the filing-text retrieval step.  
+**Actual result:** On 2026-12-10, the deployed app successfully generated the MSFT Risk Assessment after the fix.
+
+This confirms the repair for the observed Microsoft filing format. It does not claim that every possible SEC filing layout will work; unexpected formats still defer safely and require a tested reader rule.
