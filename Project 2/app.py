@@ -221,13 +221,13 @@ def intake_screen():
     with st.form("personal_plan_input"):
         first, second, third = st.columns(3)
         with first:
-            st.text_input("Investable balance", value="$10,000", key="plan_savings")
+            st.text_input("Investable balance", value="$25,000,000", key="plan_savings")
         with second:
-            st.text_input("Cash Emergency Fund", value="$9,000", key="plan_reserve")
+            st.text_input("Cash Emergency Fund", value="$3,000,000", key="plan_reserve")
             st.caption("Recommended: 6 months of living expenses")
-            st.text_input("Planned monthly investment", value="$1,000", key="plan_monthly")
+            st.text_input("Planned monthly investment", value="$0", key="plan_monthly")
         with third:
-            st.text_input("Desired final portfolio value", value="$1,000,000", key="plan_goal")
+            st.text_input("Desired final portfolio value", value="$74,000,000", key="plan_goal")
             st.slider("Years to goal", min_value=1, max_value=40, value=15, key="plan_years")
             st.selectbox("Risk preference", ("Medium-high growth", "Moderate growth", "Conservative"), key="plan_risk")
         submitted = st.form_submit_button("Run committee scenario", type="primary", use_container_width=True)
