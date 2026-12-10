@@ -57,4 +57,5 @@ The live app needs public Yahoo Finance and SEC data. A later run can use differ
 - The documented cold run is a self-check, not an independent classmate or committee-member run. It is preserved in [cold-run-record.md](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/cold-run-record.md).
 - The direct-stock decision is a bounded research allowance, not an automatic trade or a promise of future return.
 - The AT&T example uses historical inputs and public filing evidence. It must be rerun after material price changes or a new 10-K.
+- The filing reader recognizes common Item 1A layouts but may defer on an unusual SEC machine-readable format. It deliberately does not guess at a section; any new format needs a tested reader rule.
 - The pilot has not completed six monthly reviews, so the process remains a pilot rather than an adopted investment process.

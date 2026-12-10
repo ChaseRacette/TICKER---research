@@ -5,11 +5,12 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 
 PROJECT_TWO = Path(__file__).resolve().parents[1] / "Project 2"
 sys.path.insert(0, str(PROJECT_TWO))
-from ai_evidence_brief import AIEvidenceError, committee_readiness, validate_brief  # noqa: E402
+from ai_evidence_brief import AIEvidenceError, committee_readiness, latest_10k_excerpts, validate_brief  # noqa: E402
 
 
 PASSING_RERUN = {
@@ -33,6 +34,66 @@ SOURCE = {
 
 
 class EvidenceBriefGuardTests(unittest.TestCase):
+    def test_handles_sec_heading_with_split_risk_word(self):
+        """Microsoft's SEC text renders the Item 1A heading as 'RIS K FACTORS'."""
+        submissions = {
+            "filings": {"recent": {
+                "form": ["10-K"],
+                "accessionNumber": ["0000000000-26-000001"],
+                "primaryDocument": ["example.htm"],
+                "filingDate": ["2026-07-29"],
+            }}
+        }
+        filing_text = (
+            "PART I ITEM 1A. RIS K FACTORS "
+            "Competition could adversely affect demand for the company's services and financial results. "
+            "Cybersecurity incidents may expose confidential information and disrupt operations. "
+            "Changes in regulation could adversely affect the company's operations and future growth. "
+            "Supply disruptions could adversely affect the availability of important services and components. "
+            "Economic conditions may reduce customer demand and adversely affect revenue growth. "
+            "Dependence on third parties could expose the company to operational disruption and financial loss. "
+            "Technology changes may require substantial investment and could affect competitive performance. "
+            "ITEM 1B. UNRESOLVED STAFF COMMENTS"
+        )
+        with patch("ai_evidence_brief._get_json", return_value=submissions), patch(
+            "ai_evidence_brief._get_text", return_value=filing_text
+        ):
+            source = latest_10k_excerpts("789019")
+
+        self.assertEqual(source["filing_date"], "2026-07-29")
+        self.assertGreaterEqual(len(source["excerpt"]), 500)
+        self.assertGreaterEqual(len(source["candidates"]), 1)
+
+    def test_skips_short_table_of_contents_heading_for_spaced_heading(self):
+        """A short contents entry must not beat a later, substantive Item 1A section."""
+        submissions = {
+            "filings": {"recent": {
+                "form": ["10-K"],
+                "accessionNumber": ["0000000000-26-000001"],
+                "primaryDocument": ["example.htm"],
+                "filingDate": ["2026-07-29"],
+            }}
+        }
+        filing_text = (
+            "INDEX ITEM 1A. RISK FACTORS ITEM 1B. UNRESOLVED STAFF COMMENTS "
+            "PART I ITEM 1 A - R I S K F A C T O R S "
+            "Competition could adversely affect demand for the company's services and financial results. "
+            "Cybersecurity incidents may expose confidential information and disrupt operations. "
+            "Changes in regulation could adversely affect the company's operations and future growth. "
+            "Supply disruptions could adversely affect the availability of important services and components. "
+            "Economic conditions may reduce customer demand and adversely affect revenue growth. "
+            "Dependence on third parties could expose the company to operational disruption and financial loss. "
+            "Technology changes may require substantial investment and could affect competitive performance. "
+            "ITEM 1B. UNRESOLVED STAFF COMMENTS"
+        )
+        with patch("ai_evidence_brief._get_json", return_value=submissions), patch(
+            "ai_evidence_brief._get_text", return_value=filing_text
+        ):
+            source = latest_10k_excerpts("789019")
+
+        self.assertIn("Competition could adversely affect demand", source["excerpt"])
+        self.assertNotIn("INDEX ITEM 1A", source["excerpt"])
+
     def test_accepts_json_that_selects_a_code_supplied_filing_sentence(self):
         raw = json.dumps({
             "ticker_specific_assessment": "The issuer has a code-approved screen and the supplied filing sentence identifies competition as a relevant monitoring concern. The stated long horizon and capped single-stock sleeve frame that risk rather than remove it. The final decision remains subject to the cited portfolio-fit review.",

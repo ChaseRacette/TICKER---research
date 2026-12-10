@@ -18,6 +18,12 @@ API_URL = "https://genai.rcac.purdue.edu/api/chat/completions"
 DEFAULT_MODEL = "gpt-oss:120b"
 MAX_EXCERPT_CHARS = 7_500
 BRIEF_SCHEMA_VERSION = 5
+RISK_FACTORS_HEADING = re.compile(
+    r"item\s*1\s*a\.?\s*(?:[-â€”:]\s*)?"
+    r"(?:r\s*i\s*s\s*k)\s+(?:f\s*a\s*c\s*t\s*o\s*r\s*s)",
+    re.IGNORECASE,
+)
+NEXT_ITEM_HEADING = re.compile(r"item\s*1\s*[b-c]\.?|item\s*2\.?", re.IGNORECASE)
 REQUIRED_FIELDS = {
     "ticker_specific_assessment", "risk_summary", "portfolio_fit_explanation",
     "portfolio_fit_assessment", "portfolio_implication", "confidence", "evidence",
@@ -90,19 +96,26 @@ def latest_10k_excerpts(cik: str) -> dict:
     _, accession, document, filed = annual
     filing_url = f"https://www.sec.gov/Archives/edgar/data/{clean_cik}/{accession.replace('-', '')}/{document}"
     text = _get_text(filing_url, headers)
-    # SEC filings often put a Risk Factors entry in the table of contents. Use
-    # the last Item 1A heading, which is the substantive section, then stop at
-    # the next Item heading rather than feeding the model company history.
-    risk_headings = list(re.finditer(r"item\s+1a\.?\s+risk\s+factors", text, re.IGNORECASE))
+    # SEC filings often put a Risk Factors entry in the table of contents. The
+    # heading pattern accepts ordinary, split-letter, and punctuation variants
+    # (for example, "ITEM 1 A - R I S K F A C T O R S"). We retain only a
+    # section with enough text before the next Item heading; that discards a
+    # short table-of-contents entry instead of sending it to the model.
+    risk_headings = list(RISK_FACTORS_HEADING.finditer(text))
     if not risk_headings:
         raise AIEvidenceError("The latest 10-K did not contain a readable Item 1A Risk Factors section.")
-    start = risk_headings[-1].start()
-    following = re.search(r"item\s+1[b-c]\.?|item\s+2\.?", text[start + 1:], re.IGNORECASE)
-    end = start + 1 + following.start() if following else len(text)
-    risk_section = text[start:end]
-    excerpt = risk_section[:MAX_EXCERPT_CHARS]
-    if len(excerpt) < 500:
+    usable_sections = []
+    for heading in risk_headings:
+        start = heading.start()
+        following = NEXT_ITEM_HEADING.search(text, heading.end())
+        end = following.start() if following else len(text)
+        section = text[start:end]
+        if len(section) >= 500:
+            usable_sections.append(section)
+    if not usable_sections:
         raise AIEvidenceError("The 10-K did not yield enough readable text for a guarded AI brief.")
+    risk_section = usable_sections[-1]
+    excerpt = risk_section[:MAX_EXCERPT_CHARS]
     # Give the model a bounded menu of real sentences to select from. This is
     # safer than asking it to reproduce a long filing sentence character for
     # character, which language models often paraphrase despite instructions.

@@ -95,6 +95,10 @@ The AI does not calculate the DCF, change financial gates, or choose the portfol
 
 The app rejects an AI response if it is missing citations, uses a heading instead of a real risk sentence, makes unsupported percentage comparisons, or tries to make an unauthorized portfolio decision.
 
+### Filing-format limitation
+
+The reader recognizes common SEC Item 1A heading formats, including extra punctuation and split-letter text created by SEC HTML conversion. It still may not recognize every issuer's machine-readable filing layout. If it cannot confidently isolate a substantive Item 1A section, it defers with an unavailable result rather than sending guessed or unrelated text to Purdue GenAI. A human reviewer can then inspect the 10-K and decide whether to add a tested format rule.
+
 To use the Risk Assessment, create a Purdue GenAI Studio API key and save it locally in `.streamlit/secrets.toml`:
 
 ```toml
