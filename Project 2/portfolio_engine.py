@@ -244,6 +244,7 @@ def volatility(weights, estimates, correlations):
 def constraint_results(weights, estimates, correlations, liquidity_floor=LIQUIDITY_FLOOR, volatility_ceiling=VOLATILITY_CEILING):
     alternatives = sum(weights[sleeve] for sleeve in ALTERNATIVES)
     liquid = sum(weights[sleeve] for sleeve in LIQUID_SLEEVES)
+    portfolio_return = expected_return(weights, estimates)
     result = []
     for sleeve in SLEEVES:
         result.append((
@@ -252,6 +253,7 @@ def constraint_results(weights, estimates, correlations, liquidity_floor=LIQUIDI
             MIN_WEIGHTS[sleeve] <= weights[sleeve] <= MAX_WEIGHTS[sleeve],
         ))
     result.extend([
+        (f"CPI + 5% planning objective at least {NOMINAL_OBJECTIVE:.1%}", portfolio_return, portfolio_return >= NOMINAL_OBJECTIVE),
         ("Total alternatives at most 15%", alternatives, alternatives <= ALTERNATIVES_CAP),
         (f"Redeemable within five business days at least {liquidity_floor:.0%}", liquid, liquid >= liquidity_floor),
         (f"Estimated annual volatility at most {volatility_ceiling:.1%}", volatility(weights, estimates, correlations), volatility(weights, estimates, correlations) <= volatility_ceiling),
