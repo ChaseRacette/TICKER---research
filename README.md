@@ -1,5 +1,7 @@
 # Ticker Research
 
+**AI and ownership:** I used ChatGPT/Codex to help build and document this educational repository. I selected the policy, reviewed the analysis, and made the decisions. This is not investment, tax, or financial advice.
+
 Fundamental Microsoft (MSFT) research and valuation coursework, plus the Racette Investments Project 2 portfolio pilot.
 
 ## Capstone — Racette Investments Individual Stock Analysis
@@ -18,17 +20,15 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -E -m streamlit run "Project 2\app.py"
 ```
 
-The app uses public Yahoo Finance monthly adjusted-close data and needs an internet connection. It compares two transparent baselines with a constrained Racette allocation, shows each mandate verdict, provides a point-in-time monitoring signal, and includes estimate, history-window, cost, constraint, and drawdown stress tests. Read the [Project 2 README](Project%202/README.md) for the cold-run setup and limitations, and the [Project 2 manifest](Project%202/manifest.md) for every submission artifact.
+The app uses public Yahoo Finance monthly prices, preferring adjusted closes and flagging any unadjusted-close fallback. It compares two transparent baselines with a constrained Racette allocation, shows each mandate verdict, provides a point-in-time monitoring signal, and includes estimate, history-window, cost, constraint, and drawdown stress tests. Read the [Project 2 README](Project%202/README.md) for the cold-run setup and limitations, and the [Project 2 manifest](Project%202/manifest.md) for every submission artifact.
 
 ### Open the app by double-clicking
 
 After completing the one-time setup above, double-click [Open-Racette-Investments.cmd](Open-Racette-Investments.cmd) in your local `ticker-research` folder. It starts the app and opens it in your browser. GitHub cannot run local programs from a README link, so the link is a shortcut to the launcher file rather than a browser-only launch button.
 
-AI use: ChatGPT/Codex assisted with code and documentation. The student owns the policy, analysis, and decision. Educational use only; not investment advice.
-
 ## Setup
 
-Use Python 3 from the repository root. No third-party packages are required.
+Use Python 3 from the repository root. Install the required third-party packages with `requirements.txt` before running the app.
 
 ```powershell
 git clone https://github.com/ChaseRacette/TICKER---research.git

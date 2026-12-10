@@ -1,5 +1,7 @@
 # Racette Investments Portfolio Pilot
 
+**AI and ownership:** I used ChatGPT/Codex to help build and document this educational app. I selected the policy, reviewed the analysis, and made the decision. This is not investment, tax, or financial advice.
+
 ## Live app
 
 **[Open Racette Investments in your browser](https://racette-investments.streamlit.app/)**
@@ -15,7 +17,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Then this one command opens the unified personal-planning and portfolio dashboard:
+Then this one command opens the unified committee-scenario and portfolio dashboard:
 
 ```powershell
 .\.venv\Scripts\python.exe -E -m streamlit run "Project 2\app.py"
@@ -25,7 +27,7 @@ The cold run requires Python 3.11 or newer and an internet connection. The app f
 
 ## What the app does
 
-Racette Investments starts with one personal input screen: investable balance, separate cash reserve, monthly investment, final-value goal, goal horizon, and risk preference. After selecting **Run my plan**, it opens three views: **My Plan**, **My Portfolio**, and **Stress Test & Monitoring**.
+Racette Investments starts with a committee-scenario input screen: investable balance, separate cash reserve, monthly investment, final-value goal, goal horizon, and risk preference. After selecting **Run committee scenario**, it opens **Committee Scenario**, **Committee Portfolio**, **Stress Test & Monitoring**, and **Individual Stock Analysis**.
 
 The portfolio view pilots a 15-year, growth-oriented process. It pulls the latest completed monthly adjusted-close history from Yahoo Finance, calculates historical return, volatility, and correlation inputs locally, then maximizes historical expected return only after enforcing the policy rules: sleeve ranges, a 15% alternatives cap, at least 90% liquidity, and at most 15% estimated annual volatility.
 
@@ -47,17 +49,15 @@ The app also includes a historical drawdown stress test that applies the recomme
 
 BIZD is a publicly traded business-development-company ETF proxy. It does not reproduce the liquidity, valuation, fee, or redemption terms of a private-credit fund; the model treats that sleeve conservatively as less liquid.
 
-AI use: ChatGPT/Codex assisted with code and documentation; the student owns the policy, analysis, and decision. Educational use only; not investment advice.
-
-The **My Plan** view projects a nominal future balance, shows the required monthly investment, visualizes the annual path, and checks whether the selected inputs fit the current medium-high-growth policy. The personal inputs do not automatically change allocation weights; a mismatch remains visible for review rather than being silently forced into the policy.
+The **Committee Scenario** view projects a nominal future balance, shows the required monthly investment, visualizes the annual path, and checks whether the selected inputs fit the current medium-high-growth policy. The scenario inputs do not automatically change allocation weights; a mismatch remains visible for review rather than being silently forced into the policy.
 
 ## Lab 20 readiness records
 
-- [Decision memo](../../docs/decision-memo.md)
-- [Decision output snapshot](../../docs/decision-output.md)
-- [Validation and AI-use record](../../docs/validation-and-ai-use.md)
-- [Changed-input stress-run output](../../docs/stress-run-output.md)
-- [Partner cold-run note](../../docs/cold-run-note.md)
+- [Decision memo](../docs/decision-memo.md)
+- [Decision output snapshot](../docs/decision-output.md)
+- [Validation and AI-use record](../docs/validation-and-ai-use.md)
+- [Changed-input stress-run output](../docs/stress-run-output.md)
+- [Partner cold-run note](../docs/cold-run-note.md)
 
 To regenerate a current readable decision snapshot from live Yahoo Finance data:
 

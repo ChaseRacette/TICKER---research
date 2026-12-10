@@ -1,5 +1,7 @@
 # Racette Investments Capstone
 
+**AI and ownership:** I used ChatGPT/Codex to help build, test, and document the app, and Purdue GenAI to summarize cited public 10-K risk text inside the app. I made the policy choices, reviewed AI output, and made the final project decisions. This is educational work, not investment, tax, or financial advice.
+
 ## What this project does
 
 This project asks one question:
@@ -20,7 +22,7 @@ The current request is a six-month, no-automatic-trades pilot of the screening p
 
 ## The portfolio rules
 
-The investor has a long time horizon and is comfortable with medium-high risk. The main rules are:
+The Meridian committee's model portfolio has a long time horizon and a medium-high-risk mandate. The main rules are:
 
 - Keep at least 60% in diversified global stocks.
 - Keep 5% to 15% in Treasury reserves.
@@ -61,7 +63,7 @@ Live Yahoo Finance inputs can change. When recording a committee decision, use *
 
 ## How to use Individual Stock Analysis
 
-1. Start on **My Plan** and enter the planning information.
+1. Start on **Committee Scenario** and enter the planning information.
 2. Open **Individual Stock Analysis**.
 3. Enter a U.S. ticker and click **Research Ticker**.
 4. Read the five evidence gates and the **Evidence Gate Analysis**.
@@ -146,9 +148,3 @@ The tests check that:
 | `Capstone/snapshots/` | Dated raw-input and decision JSON records used to make committee decisions. |
 | `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
 | `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |
-
-## AI use statement
-
-ChatGPT/Codex helped build, test, and document the app. Purdue GenAI reads public 10-K risk text inside the app. The investment policy, review of AI output, and final project decisions are the student’s own work.
-
-Educational use only; not investment, tax, or financial advice.

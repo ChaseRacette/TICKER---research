@@ -43,8 +43,6 @@ The application rejects the output if it is not JSON, has missing fields, has mo
 | Correction accepted | The app now filters reporting-compliance boilerplate from evidence candidates; requires the risk summary to remain qualitative; and rejects AI percentage comparisons. Code, not AI, reports the actual 5% T rerun: 12.63% total volatility and -21.87% historical maximum drawdown. |
 | Independent evidence | `Project 2/portfolio_engine.py` rerun output and test `test_rejects_ai_percentage_comparisons_in_the_qualitative_risk_summary`. |
 
-Add later live runs below; do not invent examples.
-
 ### 2026-12-09 — AT&T (`T`), source-quality correction
 
 | Field | Record |
@@ -67,14 +65,4 @@ Add later live runs below; do not invent examples.
 
 The accepted final AT&T assessment is preserved in [accepted-ai-output-atandt-2026-12-09.md](accepted-ai-output-atandt-2026-12-09.md). I checked that its three displayed quotes are substantive Item 1A risk-factor sentences. I accepted the directly supported cost-offset risk and treated the model's added “lower sales or higher churn” wording as an inference rather than a quoted filing fact.
 
-| Field | Record |
-|---|---|
-| Date and ticker | Pending live run |
-| Purdue model ID | Pending live run |
-| Exact API prompt/version | `ai_evidence_brief.py`, recorded commit hash |
-| First AI output | Paste or link the saved output |
-| What I challenged | Pending: compare each claim and quote with the cited 10-K text |
-| Correction or rejection | Pending: state the unsupported claim, correction, and filing evidence |
-| Final accepted output | Paste or link the corrected/accepted result |
-
-If the Purdue API is unavailable, retain the same record using the manual protocol: exact prompt, pasted output, and validation against the retrieved SEC excerpt.
+The accepted example above is the completed live record for this Capstone. If Purdue GenAI is unavailable in a later review, I will retain the same evidence standard: exact prompt, pasted output, and validation against the retrieved SEC excerpt.

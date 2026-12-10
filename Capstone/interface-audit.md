@@ -43,7 +43,7 @@ The ticker changes the public facts, DCF result, gates, and portfolio allowance.
 
 ## AI contradiction and repair
 
-The first AT&T AI output incorrectly said the filing needed to confirm the portfolio’s 5% cap. That was wrong because the app enforces the 5% cap in code. The student challenged the output, verified the difference, and added a guard that rejects this claim.
+The first AT&T AI output incorrectly said the filing needed to confirm the portfolio’s 5% cap. That was wrong because the app enforces the 5% cap in code. I challenged the output, verified the difference, and added a guard that rejects this claim.
 
 Later outputs also tried to use SEC headings and corporate-history text as risk evidence. The source route was repaired so the AI now receives the real Item 1A Risk Factors section. Details are in [ai-evidence-validation.md](ai-evidence-validation.md).
 
