@@ -58,7 +58,7 @@ class YahooDataError(RuntimeError):
     """Raised when Yahoo Finance cannot supply a usable price history."""
 
 
-def fetch_yahoo_monthly_prices(years=7):
+def fetch_yahoo_monthly_prices(years=7, include_metadata=False):
     """Fetch aligned, completed monthly adjusted closes from Yahoo Finance.
 
     Seven calendar years are requested so the engine can retain the latest sixty
@@ -71,6 +71,7 @@ def fetch_yahoo_monthly_prices(years=7):
     period2 = int(now.timestamp())
     current_month = now.strftime("%Y-%m")
     series_by_ticker = {}
+    price_series_type = {}
 
     for ticker in TICKERS.values():
         url = (
@@ -91,7 +92,13 @@ def fetch_yahoo_monthly_prices(years=7):
         if not result:
             raise YahooDataError(f"Yahoo Finance did not return usable monthly history for {ticker}.")
         adjusted = (result.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose")
-        closes = adjusted or (result.get("indicators", {}).get("quote") or [{}])[0].get("close")
+        has_adjusted_close = bool(adjusted and any(value is not None and value > 0 for value in adjusted))
+        if has_adjusted_close:
+            closes = adjusted
+            price_series_type[ticker] = "adjusted close"
+        else:
+            closes = (result.get("indicators", {}).get("quote") or [{}])[0].get("close")
+            price_series_type[ticker] = "unadjusted close fallback"
         timestamps = result.get("timestamp") or []
         points = {}
         for timestamp, close in zip(timestamps, closes or []):
@@ -107,7 +114,59 @@ def fetch_yahoo_monthly_prices(years=7):
         raise YahooDataError("Yahoo Finance returned fewer than 61 shared completed month-end prices.")
     dates = common_months[-61:]
     prices = {ticker: [series_by_ticker[ticker][month] for month in dates] for ticker in TICKERS.values()}
+    if include_metadata:
+        metadata = {
+            "provider": "Yahoo Finance chart API",
+            "retrieved_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "interval": "1mo",
+            "partial_current_month_excluded": True,
+            "price_series_type_by_ticker": price_series_type,
+        }
+        return dates, prices, metadata
     return dates, prices
+
+
+def portfolio_input_snapshot(dates, prices, estimates, correlations, source_metadata, portfolios):
+    """Return a JSON-safe, reproducible record of one live portfolio decision."""
+    def serialize_portfolio(portfolio):
+        if portfolio is None:
+            return None
+        return {
+            "mandate_verdict": portfolio["verdict"],
+            "expected_return": portfolio["expected_return"],
+            "volatility": portfolio["volatility"],
+            "weights": portfolio["weights"],
+            "checks": [
+                {"rule": rule, "measured_value": measured, "passed": passed}
+                for rule, measured, passed in portfolio["checks"]
+            ],
+        }
+
+    return {
+        "schema_version": 1,
+        "snapshot_created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "source": source_metadata,
+        "completed_months": dates,
+        "raw_month_end_prices": {
+            ticker: {month: price for month, price in zip(dates, values)}
+            for ticker, values in prices.items()
+        },
+        "calculated_inputs": {
+            "annualized_historical_estimates": estimates,
+            "correlations": correlations,
+        },
+        "policy_inputs": {
+            "cpi_assumption": CPI_ASSUMPTION,
+            "real_return_objective": REAL_RETURN_OBJECTIVE,
+            "nominal_return_objective": NOMINAL_OBJECTIVE,
+            "liquidity_floor": LIQUIDITY_FLOOR,
+            "volatility_ceiling": VOLATILITY_CEILING,
+        },
+        "portfolio_results": {
+            name: serialize_portfolio(portfolio)
+            for name, portfolio in portfolios.items()
+        },
+    }
 
 
 def fetch_yahoo_monthly_price_series(ticker, years=7):

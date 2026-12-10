@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
 
@@ -30,6 +31,7 @@ from portfolio_engine import (  # noqa: E402
     fetch_yahoo_monthly_price_series,
     fetch_yahoo_monthly_prices,
     monthly_returns,
+    portfolio_input_snapshot,
     recommended_portfolio,
     satellite_portfolio_rerun,
 )
@@ -38,15 +40,15 @@ from portfolio_engine import (  # noqa: E402
 @st.cache_data(ttl=60 * 60 * 6, show_spinner=False)
 def live_market_inputs():
     """Get latest completed monthly Yahoo Finance data and calculate policy inputs."""
-    dates, prices = fetch_yahoo_monthly_prices()
+    dates, prices, source_metadata = fetch_yahoo_monthly_prices(include_metadata=True)
     estimates, correlations = estimate_inputs_from_prices(prices)
-    return dates, prices, estimates, correlations
+    return dates, prices, estimates, correlations, source_metadata
 
 
 @st.cache_data(ttl=60 * 60 * 6, show_spinner=False)
 def ticker_satellite_rerun(ticker):
     """Rerun the core allocation after funding a 5% ticker sleeve from ACWI."""
-    dates, prices, estimates, correlations = live_market_inputs()
+    dates, prices, estimates, correlations, _ = live_market_inputs()
     base = recommended_portfolio(estimates, correlations)
     if base is None:
         raise YahooDataError("The current core allocation is not feasible, so a satellite rerun cannot be performed.")
@@ -358,7 +360,7 @@ def portfolio_tab():
             live_market_inputs.clear()
             st.rerun()
     try:
-        dates, prices, estimates, correlations = live_market_inputs()
+        dates, prices, estimates, correlations, source_metadata = live_market_inputs()
     except YahooDataError as error:
         st.error(str(error))
         st.info("Reconnect to the internet and use **Refresh live data** to run this view.")
@@ -379,6 +381,8 @@ def portfolio_tab():
     )
     with st.expander("Data card · what the live feed means"):
         st.markdown("Yahoo Finance supplies monthly adjusted closing prices for SGOV, LQD, ACWI, BIZD, and IGF. The app excludes the partial current month, then uses the most recent 60 completed monthly returns. Returns, volatility, and correlations are calculated locally from those prices. Historical averages are inputs, not forecasts.")
+        series_types = source_metadata["price_series_type_by_ticker"]
+        st.caption("Price-series type: " + " · ".join(f"{ticker}: {series_types[ticker]}" for ticker in TICKERS.values()))
 
     st.markdown('<div class="section-label">Strategy guardrails</div>', unsafe_allow_html=True)
     objective, volatility, liquidity, horizon = st.columns(4)
@@ -392,6 +396,25 @@ def portfolio_tab():
     equal = equal_weight_baseline(estimates, correlations)
     benchmark = benchmark_baseline(estimates, correlations)
     recommended = recommended_portfolio(estimates, correlations)
+    snapshot = portfolio_input_snapshot(
+        dates,
+        prices,
+        estimates,
+        correlations,
+        source_metadata,
+        {
+            "equal_weight": equal,
+            "liquid_benchmark": benchmark,
+            "racette_recommendation": recommended,
+        },
+    )
+    st.download_button(
+        "Download reproducible decision inputs (.json)",
+        data=json.dumps(snapshot, indent=2, sort_keys=True),
+        file_name=f"racette-input-snapshot-{dates[-1]}.json",
+        mime="application/json",
+        help="Save this file with your decision record. It preserves the raw completed month-end prices, series type, calculated inputs, and portfolio result used on this screen.",
+    )
     for column, title, description, portfolio in zip(
         st.columns(3),
         ("Equal start", "Liquid benchmark", "Racette route"),
@@ -418,7 +441,7 @@ def portfolio_tab():
 def monitoring_tab():
     """Render the monitoring signal, stress test, and stopping condition."""
     try:
-        dates, prices, estimates, correlations = live_market_inputs()
+        dates, prices, estimates, correlations, _ = live_market_inputs()
     except YahooDataError as error:
         st.error(str(error))
         return

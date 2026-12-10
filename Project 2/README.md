@@ -21,7 +21,7 @@ Then this one command opens the unified personal-planning and portfolio dashboar
 .\.venv\Scripts\python.exe -E -m streamlit run "Project 2\app.py"
 ```
 
-The cold run requires Python 3.11 or newer and an internet connection. The app fetches public monthly adjusted-close data from Yahoo Finance; it does not require a CSV upload, API key, login, or local data file. A dated, readable output snapshot is available in [`docs/decision-output.md`](../../docs/decision-output.md).
+The cold run requires Python 3.11 or newer and an internet connection. The app fetches public Yahoo Finance monthly prices, using adjusted closes when available and clearly flagging any unadjusted-close fallback. It does not require a CSV upload, API key, login, or local data file. A dated, readable output snapshot is available in [`docs/decision-output.md`](../../docs/decision-output.md).
 
 ## What the app does
 
@@ -30,6 +30,8 @@ Racette Investments starts with one personal input screen: investable balance, s
 The portfolio view pilots a 15-year, growth-oriented process. It pulls the latest completed monthly adjusted-close history from Yahoo Finance, calculates historical return, volatility, and correlation inputs locally, then maximizes historical expected return only after enforcing the policy rules: sleeve ranges, a 15% alternatives cap, at least 90% liquidity, and at most 15% estimated annual volatility.
 
 The app compares an equal-weight baseline, a 70/20/10 liquid benchmark, and the constrained pilot allocation. It requests enough Yahoo Finance history to use the most recent 60 completed monthly returns and excludes the partial current month. The **Refresh live data** button clears the six-hour local cache. The app needs an internet connection to Yahoo Finance, but a reviewer never needs to upload a CSV.
+
+Use **Download reproducible decision inputs (.json)** on the **My Portfolio** tab whenever a committee decision is made. The download preserves the raw completed month-end prices, whether each ticker used adjusted closes or an unadjusted-close fallback, calculated inputs, policy settings, and all three portfolio results. Keep the dated JSON file in `Capstone/snapshots/` before relying on its decision.
 
 The app also includes a historical drawdown stress test that applies the recommended weights to the actual monthly Yahoo Finance history, a monitoring-only ACWI ten-month trend signal, and four visible challenges: a changed investment-grade-bond return assumption, a 36/48/60-month estimation window, annual implementation cost, and tighter volatility/liquidity constraints. A failed stress test means the process pauses for review rather than automatically changing allocations.
 
@@ -61,4 +63,10 @@ To regenerate a current readable decision snapshot from live Yahoo Finance data:
 
 ```powershell
 .\.venv\Scripts\python.exe -E "Project 2\decision_snapshot.py"
+```
+
+To create a version-controlled JSON input snapshot from the same live feed:
+
+```powershell
+.\.venv\Scripts\python.exe -E "Project 2\input_snapshot.py" --output "Capstone\snapshots\racette-input-snapshot-YYYY-MM-DD.json"
 ```

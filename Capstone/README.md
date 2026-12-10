@@ -47,6 +47,10 @@ Open the local link shown in the terminal. It is usually `http://localhost:8501`
 
 The app needs an internet connection because it uses public SEC and Yahoo Finance data.
 
+## Preserve the decision inputs
+
+Live Yahoo Finance inputs can change. When recording a committee decision, use **Download reproducible decision inputs (.json)** from **My Portfolio**, then save the downloaded file in `Capstone/snapshots/`. It includes the raw completed month-end prices, price-series type for every ticker, calculated inputs, policy settings, and the resulting portfolio verdicts. A reviewer can use that frozen file to see exactly what produced the decision.
+
 ## How to use Individual Stock Analysis
 
 1. Start on **My Plan** and enter the planning information.
@@ -130,6 +134,8 @@ The tests check that:
 | `Capstone/cold-run-record.md` | The README-only run record and space for an independent reviewer’s result. |
 | `Capstone/committee-decision.md` | The final committee recommendation, allocation range, conditions, and reversal triggers. |
 | `Capstone/ai-evidence-validation.md` | The record of AI outputs that were challenged and corrected. |
+| `Capstone/validation-register.md` | Reported known-answer, edge-case, and independent-AI checks. |
+| `Capstone/snapshots/` | Dated raw-input and decision JSON records used to make committee decisions. |
 | `Capstone/accepted-ai-output-atandt-2026-12-09.md` | The accepted AT&T Risk Assessment example. |
 | `Capstone/project1-repair-register.md` | Remaining repair work from the original Microsoft Project 1 model. |
 

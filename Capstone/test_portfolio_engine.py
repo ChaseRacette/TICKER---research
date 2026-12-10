@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 import sys
 import unittest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "Project 2"))
 
-from portfolio_engine import SLEEVES, evaluate, expected_return  # noqa: E402
+from portfolio_engine import SLEEVES, evaluate, expected_return, portfolio_input_snapshot  # noqa: E402
 
 
 def identity_correlations():
@@ -59,6 +60,23 @@ class PortfolioEngineKnownAnswerTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "fail")
         objective_check = next(check for check in result["checks"] if "CPI + 5%" in check[0])
         self.assertFalse(objective_check[2])
+
+    def test_input_snapshot_preserves_raw_prices_series_type_and_result(self):
+        """A reviewer can retain every fixed input that produced a portfolio result."""
+        result = evaluate(self.weights, self.estimates, identity_correlations())
+        snapshot = portfolio_input_snapshot(
+            ["2026-01", "2026-02"],
+            {ticker: [100.0, 101.0] for ticker in ("SGOV", "LQD", "ACWI", "BIZD", "IGF")},
+            self.estimates,
+            identity_correlations(),
+            {"provider": "test", "price_series_type_by_ticker": {ticker: "adjusted close" for ticker in ("SGOV", "LQD", "ACWI", "BIZD", "IGF")}},
+            {"known_answer": result},
+        )
+
+        self.assertEqual(snapshot["raw_month_end_prices"]["ACWI"]["2026-02"], 101.0)
+        self.assertEqual(snapshot["source"]["price_series_type_by_ticker"]["ACWI"], "adjusted close")
+        self.assertEqual(snapshot["portfolio_results"]["known_answer"]["mandate_verdict"], "pass")
+        json.dumps(snapshot)
 
 
 if __name__ == "__main__":
