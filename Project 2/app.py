@@ -26,6 +26,7 @@ from portfolio_engine import (  # noqa: E402
     benchmark_baseline,
     equal_weight_baseline,
     estimate_inputs_from_prices,
+    expected_return,
     fetch_yahoo_monthly_price_series,
     fetch_yahoo_monthly_prices,
     monthly_returns,
@@ -472,6 +473,52 @@ def monitoring_tab():
         else:
             st.metric("Stress-test result", "STILL FEASIBLE")
             st.caption(f"Return {stressed['expected_return']:.2%} · Volatility {stressed['volatility']:.2%}")
+    st.markdown('<div class="section-label">Decision-critical global-equity return stress</div>', unsafe_allow_html=True)
+    base_equity_return = estimates["Global equity index"]["expected_return"]
+    global_equity_weight = base_recommendation["weights"]["Global equity index"]
+    other_sleeves_return = sum(
+        base_recommendation["weights"][sleeve] * estimates[sleeve]["expected_return"]
+        for sleeve in SLEEVES
+        if sleeve != "Global equity index"
+    )
+    break_even_equity_return = (NOMINAL_OBJECTIVE - other_sleeves_return) / global_equity_weight
+    slider_default = round(base_equity_return * 100 * 2) / 2
+    slider_maximum = max(20.0, slider_default + 5.0)
+    equity_stress_column, buffer_column, action_column = st.columns(3)
+    with equity_stress_column:
+        stressed_equity_return_percent = st.slider(
+            "Assumed annual return for global equity (%)",
+            min_value=-5.0,
+            max_value=slider_maximum,
+            value=slider_default,
+            step=0.5,
+            format="%.1f%%",
+            key="global_equity_return_stress",
+        )
+        st.caption(f"Base five-year historical input: {base_equity_return:.2%}. This holds the current allocation fixed before considering any new allocation.")
+    stressed_equity_estimates = deepcopy(estimates)
+    stressed_equity_estimates["Global equity index"]["expected_return"] = stressed_equity_return_percent / 100
+    held_allocation_return = expected_return(base_recommendation["weights"], stressed_equity_estimates)
+    return_buffer = held_allocation_return - NOMINAL_OBJECTIVE
+    stressed_recommendation = recommended_portfolio(stressed_equity_estimates, correlations)
+    with buffer_column:
+        st.metric("Break-even global-equity return", f"{break_even_equity_return:.2%}")
+        st.caption(f"The current allocation needs at least this global-equity assumption to meet its {NOMINAL_OBJECTIVE:.1%} planning objective.")
+    with action_column:
+        st.metric("Current allocation under stress", f"{held_allocation_return:.2%}")
+        if return_buffer >= 0:
+            st.success(f"PASS: {return_buffer:.2%} above the planning objective. The individual-stock pilot may proceed to its separate checks.")
+        else:
+            st.error(f"PAUSE: {abs(return_buffer):.2%} below the planning objective. Defer any individual-stock pilot and review the core portfolio first.")
+    if stressed_recommendation is None:
+        st.warning("No alternative core allocation clears every rule at this global-equity assumption. Do not allocate until the committee revisits the mandate or assumptions.")
+    else:
+        st.caption(
+            f"If the committee re-optimizes after this stress, the best feasible core allocation uses "
+            f"{stressed_recommendation['weights']['Global equity index']:.0%} global equity and targets "
+            f"{stressed_recommendation['expected_return']:.2%}. This is a review option, not an automatic trade."
+        )
+
     window_column, cost_column, constraint_column = st.columns(3)
     with window_column:
         st.markdown("#### Estimation-window stress")
