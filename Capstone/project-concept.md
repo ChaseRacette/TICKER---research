@@ -2,7 +2,7 @@
 
 ## Project idea
 
-Build an investment-management application that lets a user enter a U.S. public-company ticker and determines whether that company has earned a small amount of active-risk budget inside the user's diversified Racette Investments portfolio.
+Build an investment-management application for the **Meridian Foundation Reserve Investment Committee**. The committee enters a U.S. public-company ticker and the app determines whether that company has earned a small amount of active-risk budget inside the diversified Racette Investments model portfolio. Chase Racette is the portfolio analyst who runs the process and presents the recommendation.
 
 The system does not begin by asking whether a stock is “good.” It asks a more useful committee question:
 

@@ -209,15 +209,15 @@ def apply_style():
 
 
 def intake_screen():
-    """Collect personal inputs before showing the dashboard."""
+    """Collect committee scenario inputs before showing the dashboard."""
     st.markdown(
-        """<div class="hero"><div class="eyebrow">Personal investing workspace</div>
+        """<div class="hero"><div class="eyebrow">Meridian Foundation Reserve Committee workspace</div>
         <h1>Racette Investments</h1>
-        <p>Start with your plan. Then review the portfolio, guardrails, and stress tests that fit it.</p></div>""",
+        <p>Enter the committee scenario, then review the portfolio, guardrails, and stress tests.</p></div>""",
         unsafe_allow_html=True,
     )
-    st.caption("Educational planning tool only; inputs stay in this browser session and are not saved by the app. Not investment, tax, or financial advice.")
-    st.markdown('<div class="section-label">Enter your starting point</div>', unsafe_allow_html=True)
+    st.caption("Educational committee-planning tool only; inputs stay in this browser session and are not saved by the app. Not investment, tax, or financial advice.")
+    st.markdown('<div class="section-label">Enter the committee scenario</div>', unsafe_allow_html=True)
     with st.form("personal_plan_input"):
         first, second, third = st.columns(3)
         with first:
@@ -230,7 +230,7 @@ def intake_screen():
             st.text_input("Desired final portfolio value", value="$1,000,000", key="plan_goal")
             st.slider("Years to goal", min_value=1, max_value=40, value=15, key="plan_years")
             st.selectbox("Risk preference", ("Medium-high growth", "Moderate growth", "Conservative"), key="plan_risk")
-        submitted = st.form_submit_button("Run my plan", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("Run committee scenario", type="primary", use_container_width=True)
     if submitted:
         try:
             st.session_state.submitted_plan = {
@@ -792,7 +792,7 @@ def issuer_overlay_tab(values):
 
 
 def main():
-    st.set_page_config(page_title="Racette Investments", page_icon="R", layout="wide")
+    st.set_page_config(page_title="Racette Investments | Meridian Committee", page_icon="R", layout="wide")
     apply_style()
     if not st.session_state.get("plan_ready", False):
         intake_screen()
@@ -801,14 +801,14 @@ def main():
     values = plan_values()
     top_left, top_right = st.columns([5, 1])
     with top_left:
-        st.markdown("<div class='eyebrow'>Personal investing workspace</div><h1>Racette Investments</h1>", unsafe_allow_html=True)
+        st.markdown("<div class='eyebrow'>Meridian Foundation Reserve Committee workspace</div><h1>Racette Investments</h1>", unsafe_allow_html=True)
     with top_right:
-        if st.button("Edit inputs", use_container_width=True):
+        if st.button("Edit scenario", use_container_width=True):
             st.session_state.plan_ready = False
             st.rerun()
-    st.caption("Educational planning tool only; inputs stay in this browser session and are not saved. Not investment, tax, or financial advice.")
+    st.caption("Educational committee-planning tool only; inputs stay in this browser session and are not saved. Not investment, tax, or financial advice.")
 
-    plan_tab, portfolio_view, monitoring_view, issuer_view = st.tabs(["My Plan", "My Portfolio", "Stress Test & Monitoring", "Individual Stock Analysis"])
+    plan_tab, portfolio_view, monitoring_view, issuer_view = st.tabs(["Committee Scenario", "Committee Portfolio", "Stress Test & Monitoring", "Individual Stock Analysis"])
     with plan_tab:
         personal_plan_tab(values)
     with portfolio_view:

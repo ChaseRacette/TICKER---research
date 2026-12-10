@@ -10,6 +10,14 @@ The app starts with a diversified portfolio. You can enter a U.S. ticker such as
 
 It then gives one of three answers: approve, watch/defer, or reject. This is coursework and an educational tool, not investment advice or an automatic trading system.
 
+## Who uses this and who decides
+
+**Primary user:** the Meridian Foundation Reserve Investment Committee.
+
+**Portfolio analyst:** Chase Racette prepares the evidence, runs the application, and recommends an action. The committee decides whether to approve, defer, or end the pilot.
+
+The current request is a six-month, no-automatic-trades pilot of the screening process. A stock sleeve remains limited to 0% to 5% and must be funded from global equity. Adoption requires six clean monthly reviews with saved input snapshots, valid filing citations, and no failed portfolio guardrail. Any failed guardrail, unreproducible input, or unsupported AI evidence pauses the pilot for committee review.
+
 ## The portfolio rules
 
 The investor has a long time horizon and is comfortable with medium-high risk. The main rules are:

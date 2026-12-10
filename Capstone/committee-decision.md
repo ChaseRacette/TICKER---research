@@ -1,5 +1,13 @@
 # Committee Decision and Ask — Racette Investments
 
+## Roles and pilot charter
+
+**Primary user and decision-maker:** the Meridian Foundation Reserve Investment Committee.
+
+**Portfolio analyst:** Chase Racette, who runs the application, prepares the evidence, and makes the recommendation.
+
+The committee is considering a **six-month pilot** of the Racette Investments screening process. The pilot has no automatic trades and permits only a 0% to 5% individual-stock sleeve funded from global equity. Adoption requires six clean monthly reviews with a saved raw-input snapshot, valid cited filing evidence, and no failed portfolio guardrail. Any failed guardrail, unreproducible input, or unsupported AI evidence pauses the pilot for committee review.
+
 ## The decision
 
 **GO WITH NAMED LIMITATIONS.**
