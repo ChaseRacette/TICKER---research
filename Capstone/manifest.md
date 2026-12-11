@@ -41,6 +41,14 @@
 | Guarded Purdue GenAI Risk Assessment | [Project 2/ai_evidence_brief.py](https://github.com/ChaseRacette/TICKER---research/blob/main/Project%202/ai_evidence_brief.py) |
 | Snapshot generator | [Project 2/input_snapshot.py](https://github.com/ChaseRacette/TICKER---research/blob/main/Project%202/input_snapshot.py) |
 
+## Required videos and corrected transcripts
+
+| Video | Location | Corrected transcript | What it covers |
+| --- | --- | --- | --- |
+| Video 1 — system evolution and AI challenge | [YouTube](https://www.youtube.com/watch?v=4ZEXV3egm0w) | [Video 1 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-1-transcript.md) | How the Project 1 and Project 2 components became one integrated system, what changed, and how I challenged and corrected an AI output |
+| Video 2 — code walkthrough | [YouTube](https://www.youtube.com/watch?v=koEjGXCcecg) | [Video 2 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-2-transcript.md) | The app, portfolio engine, issuer screen, DCF, guarded AI component, tests, and filing-reader limitation |
+| Video 3 — committee presentation | [YouTube](https://www.youtube.com/watch?v=RrYqw1hoLjI) | [Video 3 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-3-transcript.md) | The live committee scenario, 5% AT&T sleeve rerun, risk evidence, stress test, and six-month pilot recommendation |
+
 ## How to reproduce the checks
 
 From the repository root:
