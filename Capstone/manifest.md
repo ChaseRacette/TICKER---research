@@ -25,6 +25,7 @@
 | Known-answer, edge-case, and independent-AI checks | [Validation register](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/validation-register.md) | Fixed math check, unavailable-ticker behavior, and a two-system AI comparison | Complete |
 | Detailed Purdue-versus-Codex comparison | [Independent AI comparison](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/independent-ai-comparison.md) | What each system agreed on, what was corrected, and why | Complete |
 | Guarded Purdue GenAI validation | [AI evidence validation](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/ai-evidence-validation.md) | Cited-risk guard, challenged outputs, and accepted AT&T example | Complete |
+| Consolidated validation and AI-use record | [Validation and AI use](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/validation-and-ai-use.md) | Tests, data sources, named AI uses, independent checks, AI challenge, and remaining Locked Changed-Input limitation | Complete, with disclosed locked-record limitation |
 | Current global-equity stress | [Stress result](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/global-equity-stress-result.md) | An 8.00% global-equity assumption causes a pause because it misses the 7.50% objective | Complete |
 | Frozen current-market inputs | [2026-12-10 input snapshot](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/snapshots/racette-input-snapshot-2026-12-10.json) | Raw prices, price-series types, calculated inputs, policy settings, and decision results | Complete |
 | Test suite | [Capstone tests](https://github.com/ChaseRacette/TICKER---research/tree/main/Capstone) | Automated checks for portfolio math, issuer controls, and AI guards | Complete — 19 tests passed locally on 2026-12-10 |
@@ -41,13 +42,20 @@
 | Guarded Purdue GenAI Risk Assessment | [Project 2/ai_evidence_brief.py](https://github.com/ChaseRacette/TICKER---research/blob/main/Project%202/ai_evidence_brief.py) |
 | Snapshot generator | [Project 2/input_snapshot.py](https://github.com/ChaseRacette/TICKER---research/blob/main/Project%202/input_snapshot.py) |
 
+## Capstone-only extensions
+
+| Item | Location | What it proves | Status |
+| --- | --- | --- | --- |
+| Launch-post draft | [Launch-post draft](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/launch-post-draft.md) | A Substack-ready product story explaining the decision problem, controls, AI boundary, and pilot | Complete; publication optional |
+| AI-component pointer | [AI component pointer](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/ai-component-pointer.md) | File/functions for the required generative-AI component, its guardrails, and its validation evidence | Complete |
+
 ## Required videos and corrected transcripts
 
-| Video | Location | Corrected transcript | What it covers |
+| Video | Location | Corrected transcript | Duration / timestamp index |
 | --- | --- | --- | --- |
-| Video 1 — system evolution and AI challenge | [YouTube](https://www.youtube.com/watch?v=4ZEXV3egm0w) | [Video 1 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-1-transcript.md) | How the Project 1 and Project 2 components became one integrated system, what changed, and how I challenged and corrected an AI output |
-| Video 2 — code walkthrough | [YouTube](https://www.youtube.com/watch?v=koEjGXCcecg) | [Video 2 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-2-transcript.md) | The app, portfolio engine, issuer screen, DCF, guarded AI component, tests, and filing-reader limitation |
-| Video 3 — committee presentation | [YouTube](https://www.youtube.com/watch?v=RrYqw1hoLjI) | [Video 3 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-3-transcript.md) | The live committee scenario, 5% AT&T sleeve rerun, risk evidence, stress test, and six-month pilot recommendation |
+| Video 1 — system evolution and AI challenge | [YouTube](https://www.youtube.com/watch?v=4ZEXV3egm0w) | [Video 1 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-1-transcript.md) | 3:35. 00:28 purpose; 00:35 Project 1/2 connection; 01:19 new controls; 02:42 AI challenge and correction. |
+| Video 2 — code walkthrough | [YouTube](https://www.youtube.com/watch?v=koEjGXCcecg) | [Video 2 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-2-transcript.md) | 6:27. 00:29 architecture; 01:24 stress test; 02:27 portfolio engine; 03:14 issuer/DCF; 03:56 AI guard; 04:54 regression test; 05:37 limitation. |
+| Video 3 — committee presentation | [YouTube](https://www.youtube.com/watch?v=RrYqw1hoLjI) | [Video 3 transcript](https://github.com/ChaseRacette/TICKER---research/blob/main/Capstone/transcripts/video-3-transcript.md) | 6:44. 00:49 pilot recommendation; 01:32 data/snapshot; 02:48 AT&T case; 04:54 5% rerun; 05:53 stress; 06:44 committee ask. |
 
 ## How to reproduce the checks
 
